@@ -1,0 +1,32 @@
+"列表查詢的篩選條件；field 須為該模組允許篩選的欄位。IN 用 values，IS_NULL／IS_NOT_NULL 不帶值，其餘用 value"
+input ListFilter {
+    field: String!
+    op: FilterOp!
+    value: String
+    values: [String!]
+}
+
+"LIKE 為「包含」且不分大小寫"
+enum FilterOp {
+    EQ
+    NE
+    LIKE
+    GT
+    GTE
+    LT
+    LTE
+    IN
+    IS_NULL
+    IS_NOT_NULL
+}
+
+"列表查詢的排序；field 須為該模組允許排序的欄位"
+input ListSort {
+    field: String!
+    direction: SortDirection!
+}
+
+enum SortDirection {
+    ASC
+    DESC
+}

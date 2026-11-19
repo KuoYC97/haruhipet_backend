@@ -1,0 +1,16 @@
+package com.example.haruhi.species.quote;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+import org.hibernate.annotations.Immutable;
+
+/** 種類的毛質（唯讀），供 GraphQL 種類選項以 @BatchMapping 一次查詢。欄位見 SpeciesCoatBase。 */
+@Entity
+@Immutable
+@Table(name = "species_coat")
+public class SpeciesCoatQry extends SpeciesCoatBase {
+
+    @Column(name = "speciesuid")
+    public String speciesUid;
+}

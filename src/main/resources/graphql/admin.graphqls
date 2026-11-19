@@ -1,0 +1,34 @@
+extend type Query {
+    """
+    管理員查詢頁的列表，參數規則見 docs/contracts/api-conventions.md §5「列表查詢」。
+    keyword 比對使用者名稱、登入帳號；可篩選、排序的欄位見 AdminBase 的標註；未給 sort 時依登入帳號遞增。
+    """
+    admins(
+        keyword: String
+        includeInactive: Boolean! = false
+        filters: [ListFilter!]
+        sort: ListSort
+        page: Int!
+        size: Int!
+    ): AdminPage!
+}
+
+type AdminPage {
+    "這一頁的資料"
+    items: [Admin!]!
+    "符合篩選條件的總筆數"
+    total: Int!
+}
+
+"管理員；不含密碼"
+type Admin {
+    pk: ID!
+    account: String!
+    name: String!
+    status: AdminStatus!
+}
+
+enum AdminStatus {
+    ACTIVE
+    INACTIVE
+}

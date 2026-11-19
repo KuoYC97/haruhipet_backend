@@ -1,0 +1,57 @@
+extend type Query {
+    """
+    預約查詢頁的列表，參數規則見 docs/contracts/api-conventions.md §5「列表查詢」。
+    可篩選、排序的欄位見 AppointmentBase 的標註；未給 sort 時依預約日期、再依預約時間遞增。
+    """
+    appointments(filters: [ListFilter!], sort: ListSort, page: Int!, size: Int!): AppointmentPage!
+
+    "某日全部預約（不分頁，首頁行事曆與存檔時段比對用），依預約時間遞增"
+    appointmentsOfDay(apptDate: String!): [Appointment!]!
+}
+
+type AppointmentPage {
+    "這一頁的資料"
+    items: [Appointment!]!
+    "符合篩選條件的總筆數"
+    total: Int!
+}
+
+type Appointment {
+    pk: ID!
+    appointmentId: String
+    petUid: String!
+    apptDate: String!
+    "HH:mm"
+    apptTime: String!
+    estMin: Int
+    "S 店內／H 到府"
+    svcPlace: String!
+    address: String
+    km: Float
+    status: AppointmentStatus!
+    rmk: String
+    pet: Pet
+    items: [AppointmentItem!]!
+}
+
+enum AppointmentStatus {
+    BOOKED
+    ARRIVED
+    CANCELLED
+    NO_SHOW
+}
+
+type AppointmentItem {
+    pk: ID!
+    "BASIC 基本服務／EXTRA 加價服務"
+    svcType: String!
+    basicsvcUid: String
+    extrasvcUid: String
+    basicsvc: AppointmentSvc
+    extrasvc: AppointmentSvc
+}
+
+type AppointmentSvc {
+    pk: ID!
+    name: String
+}

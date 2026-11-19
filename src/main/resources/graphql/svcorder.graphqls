@@ -1,0 +1,58 @@
+extend type Query {
+    """
+    服務訂單列表（訂單查詢頁依服務日期查詢；毛孩「美容紀錄」、會員「消費紀錄」頁籤），參數規則見 docs/contracts/api-conventions.md §5「列表查詢」。
+    可篩選、排序的欄位見 SvcorderQry／SvcorderBase 的標註；未給 sort 時依服務日期由新到舊，同日依開單先後由新到舊。
+    """
+    svcorders(filters: [ListFilter!], sort: ListSort, page: Int!, size: Int!): SvcorderPage!
+}
+
+type SvcorderPage {
+    "這一頁的資料"
+    items: [Svcorder!]!
+    "符合篩選條件的總筆數"
+    total: Int!
+}
+
+type Svcorder {
+    pk: ID!
+    svcorderId: String
+    orderDate: String
+    status: SvcorderStatus!
+    "通知取件時間；status 為 OPEN 時，有值為待取件、空為服務中"
+    notifyTime: String
+    totalAmount: Float
+    "開單時間"
+    createTime: String
+    "新客標記 Y／N"
+    isNew: String
+    "付款方式（CASH／TRANSFER／LINEPAY），結帳前為空"
+    payMethod: String
+    petUid: String
+    memberUid: String
+    appointment: SvcorderAppointment
+    pet: SvcorderPet
+    member: SvcorderMember
+}
+
+enum SvcorderStatus {
+    OPEN
+    COMPLETED
+    CANCELLED
+}
+
+type SvcorderAppointment {
+    pk: ID!
+    appointmentId: String
+}
+
+type SvcorderPet {
+    pk: ID!
+    petId: String
+    name: String
+}
+
+type SvcorderMember {
+    pk: ID!
+    memberId: String
+    name: String
+}

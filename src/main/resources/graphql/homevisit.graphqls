@@ -1,0 +1,33 @@
+extend type Query {
+    """
+    到府費率查詢頁的列表，參數規則見 docs/contracts/api-conventions.md §5「列表查詢」。
+    不支援 keyword；可篩選、排序的欄位見 HomevisitBase 的標註；未給 sort 時依距離下限遞增。
+    """
+    homevisits(
+        includeInactive: Boolean! = false
+        filters: [ListFilter!]
+        sort: ListSort
+        page: Int!
+        size: Int!
+    ): HomevisitPage!
+}
+
+type HomevisitPage {
+    "這一頁的資料"
+    items: [Homevisit!]!
+    "符合篩選條件的總筆數"
+    total: Int!
+}
+
+type Homevisit {
+    pk: ID!
+    kmMin: Float!
+    kmMax: Float!
+    fee: Float!
+    status: HomevisitStatus!
+}
+
+enum HomevisitStatus {
+    ACTIVE
+    INACTIVE
+}

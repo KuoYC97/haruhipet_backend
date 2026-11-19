@@ -1,0 +1,58 @@
+type Query {
+    """
+    毛孩查詢頁與選毛孩開窗的列表，參數規則見 docs/contracts/api-conventions.md §5「列表查詢」。
+    keyword 比對毛孩編號、名稱、飼主姓名；可篩選、排序的欄位見 PetQry／PetBase 的標註；未給 sort 時依毛孩編號遞增。
+    """
+    pets(
+        keyword: String
+        includeInactive: Boolean! = false
+        filters: [ListFilter!]
+        sort: ListSort
+        page: Int!
+        size: Int!
+    ): PetPage!
+}
+
+type PetPage {
+    "這一頁的資料"
+    items: [Pet!]!
+    "符合篩選條件的總筆數"
+    total: Int!
+}
+
+type Pet {
+    pk: ID!
+    petId: String
+    name: String!
+    sex: String!
+    status: PetStatus!
+    speciesUid: String
+    varietyUid: String
+    member: PetMember
+    species: PetSpecies
+    variety: PetVariety
+}
+
+enum PetStatus {
+    ACTIVE
+    INACTIVE
+}
+
+type PetMember {
+    pk: ID!
+    memberId: String
+    name: String
+}
+
+type PetSpecies {
+    pk: ID!
+    speciesId: String
+    name: String
+}
+
+type PetVariety {
+    pk: ID!
+    name: String
+    "品種加費，null 代表不加費"
+    fee: Float
+}

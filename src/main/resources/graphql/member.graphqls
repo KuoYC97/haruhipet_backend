@@ -1,0 +1,35 @@
+extend type Query {
+    """
+    會員查詢頁與選會員開窗的列表，參數規則見 docs/contracts/api-conventions.md §5「列表查詢」。
+    keyword 比對會員編號、姓名、手機、市話；可篩選、排序的欄位見 MemberBase 的標註；未給 sort 時依會員編號遞增。
+    """
+    members(
+        keyword: String
+        includeInactive: Boolean! = false
+        filters: [ListFilter!]
+        sort: ListSort
+        page: Int!
+        size: Int!
+    ): MemberPage!
+}
+
+type MemberPage {
+    "這一頁的資料"
+    items: [Member!]!
+    "符合篩選條件的總筆數"
+    total: Int!
+}
+
+type Member {
+    pk: ID!
+    memberId: String
+    name: String!
+    mobilePhone: String!
+    phone: String
+    status: MemberStatus!
+}
+
+enum MemberStatus {
+    ACTIVE
+    INACTIVE
+}

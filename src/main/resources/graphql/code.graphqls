@@ -1,0 +1,54 @@
+extend type Query {
+    """
+    共用代碼類別查詢頁的列表，參數規則見 docs/contracts/api-conventions.md §5「列表查詢」。
+    keyword 比對類別代碼、名稱；可篩選、排序的欄位見 CodeBase 的標註；未給 sort 時依類別代碼遞增。
+    """
+    codes(
+        keyword: String
+        includeInactive: Boolean! = false
+        filters: [ListFilter!]
+        sort: ListSort
+        page: Int!
+        size: Int!
+    ): CodePage!
+
+    """
+    選代碼開窗：codeId 類別底下啟用的明細；類別不存在或停用時回空列表。
+    keyword 比對代碼、名稱；可排序的欄位見 CodeItemBase 的標註；未給 sort 時依 seq、再依名稱遞增。
+    """
+    codeItems(codeId: String!, keyword: String, sort: ListSort, page: Int!, size: Int!): CodeItemPage!
+}
+
+type CodePage {
+    "這一頁的資料"
+    items: [Code!]!
+    "符合篩選條件的總筆數"
+    total: Int!
+}
+
+type Code {
+    pk: ID!
+    codeId: String!
+    name: String!
+    status: CodeStatus!
+}
+
+enum CodeStatus {
+    ACTIVE
+    INACTIVE
+}
+
+type CodeItemPage {
+    "這一頁的資料"
+    items: [CodeItem!]!
+    "符合篩選條件的總筆數"
+    total: Int!
+}
+
+type CodeItem {
+    pk: ID!
+    codeItemId: String!
+    name: String!
+    seq: Int!
+    status: CodeStatus!
+}

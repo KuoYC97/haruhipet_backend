@@ -1,0 +1,40 @@
+extend type Query {
+    """
+    基本服務查詢頁與選基本服務開窗的列表，參數規則見 docs/contracts/api-conventions.md §5「列表查詢」。
+    keyword 比對服務編號、名稱；可篩選、排序的欄位見 BasicsvcQry／BasicsvcBase 的標註；未給 sort 時依服務編號遞增。
+    """
+    basicsvcs(
+        keyword: String
+        includeInactive: Boolean! = false
+        filters: [ListFilter!]
+        sort: ListSort
+        page: Int!
+        size: Int!
+    ): BasicsvcPage!
+}
+
+type BasicsvcPage {
+    "這一頁的資料"
+    items: [Basicsvc!]!
+    "符合篩選條件的總筆數"
+    total: Int!
+}
+
+type Basicsvc {
+    pk: ID!
+    basicsvcId: String
+    name: String!
+    speciesUid: String!
+    status: BasicsvcStatus!
+    species: BasicsvcSpecies
+}
+
+enum BasicsvcStatus {
+    ACTIVE
+    INACTIVE
+}
+
+type BasicsvcSpecies {
+    pk: ID!
+    name: String
+}
