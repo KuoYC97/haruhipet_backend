@@ -1,6 +1,6 @@
 # 前後端 API 契約
 
-本檔案記錄**前端已經寫死、後端違反就會壞掉**的約定，依據是前端 `haruhipet_erp_front/haruhipet_angular` 的 `ApiService`、`QuerySuper`、`EditSuper`。
+本檔案記錄**前端已經寫死、後端違反就會壞掉**的約定，依據是前端 `haruhipet_front` 的 `ApiService`、`QuerySuper`、`EditSuper`。
 
 改動任一條之前，先確認前端對應程式碼會不會壞。
 
@@ -16,7 +16,7 @@
 | 刪除（僅 `admin`、`menu`） | POST | `/{module}/delete` | `EditSuper.onDelete()` |
 | 停用／啟用（編輯頁有停用／啟用按鈕的模組） | POST | `/{module}/status` | `EditSuper.toggleStatus()` |
 
-`{module}` 的值來自前端路由，**`@RequestMapping` 的值必須與前端路由逐字相同**，否則該模組所有 API 404。命名規則見前端 repo 的 [naming.md](../../../haruhipet_erp_front/haruhipet_angular/.claude/rules/naming.md)。
+`{module}` 的值來自前端路由，**`@RequestMapping` 的值必須與前端路由逐字相同**，否則該模組所有 API 404。命名規則見前端 repo 的 [naming.md](../../../haruhipet_front/.claude/rules/naming.md)。
 
 樣板見 `PetController.java`。
 

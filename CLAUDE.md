@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 HaruhiPet ERP 後端（寵物美容/店務 ERP）。Spring Boot 4.0.2 + Java 21 + JPA/PostgreSQL + Redis，容器化以 jib 建置（port 6021），依賴版本見 `pom.xml`（唯一事實來源，不另外謄寫）。
 
-前端為 Angular 19 Standalone（獨立 repo `haruhipet_erp_front`，本機路徑 `../haruhipet_erp_front/haruhipet_angular`），透過 HttpOnly Cookie + JWT 溝通。**前後端 API 契約見 `docs/contracts/api-conventions.md`——動 Controller 前必讀**，那份記錄的是前端已經寫死、後端違反就會壞掉的約定。
+前端為 Angular 19 Standalone（獨立 repo `haruhipet_front`，本機路徑 `../haruhipet_front`），透過 HttpOnly Cookie + JWT 溝通。**前後端 API 契約見 `docs/contracts/api-conventions.md`——動 Controller 前必讀**，那份記錄的是前端已經寫死、後端違反就會壞掉的約定。
 
 ## 索引
 
@@ -23,7 +23,7 @@ HaruhiPet ERP 後端（寵物美容/店務 ERP）。Spring Boot 4.0.2 + Java 21 
 
 **跨 repo 文件的三份 SSOT 為什麼放前端**：命名規則、各模組 `{module}.dbml`、業務詞彙表的維護者是前端 session（規格討論在那裡進行、新模組定案時擴充），後端是讀者。文件靠近維護者，讀者跨 repo 唯讀即可。詳見前端 repo `docs/adr/0004-cross-repo-doc-ownership.md`。
 
-上表的前端相對路徑假設兩個 repo 並列在同一個父目錄下（`haruhipet_ERP/haruhipet_erp_backend` 與 `haruhipet_ERP/haruhipet_erp_front`）。若讀不到，直接問使用者前端 repo 位置，不要猜測內容。
+上表的前端相對路徑假設兩個 repo 並列在同一個父目錄下（`haruhipet/haruhipet_backend` 與 `haruhipet/haruhipet_front`）。若讀不到，直接問使用者前端 repo 位置，不要猜測內容。
 
 ## 程式碼結構
 
