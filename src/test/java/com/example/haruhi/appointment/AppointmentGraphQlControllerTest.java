@@ -104,7 +104,7 @@ class AppointmentGraphQlControllerTest {
                 .query(
                         eq(AppointmentQry.class),
                         args.capture(),
-                        eq(new ListSort("apptDate", SortDirection.ASC)),
+                        eq(new ListSort("apptDate", SortDirection.DESC)),
                         eq(new ListSort("apptTime", SortDirection.ASC)));
         assertThat(args.getValue().filters()).hasSize(1);
     }

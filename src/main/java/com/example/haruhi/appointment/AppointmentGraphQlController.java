@@ -26,7 +26,7 @@ import org.springframework.stereotype.Controller;
 @Controller
 public class AppointmentGraphQlController {
 
-    private static final ListSort DEFAULT_SORT = new ListSort("apptDate", SortDirection.ASC);
+    private static final ListSort DEFAULT_SORT = new ListSort("apptDate", SortDirection.DESC);
 
     private static final ListSort THEN_BY_TIME = new ListSort("apptTime", SortDirection.ASC);
 
