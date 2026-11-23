@@ -21,7 +21,7 @@ HaruhiPet ERP 後端（寵物美容/店務 ERP）。Spring Boot 4.0.2 + Java 21 
 | 模組規格書（含 E 區塊後端 API 契約） | 前端 repo `docs/specs/{module}/{module}.md` |
 | Commit Message 慣例 | `/conventional-commits` skill（不在專案文件內重複記錄） |
 
-**跨 repo 文件的三份 SSOT 為什麼放前端**：命名規則、各模組 `{module}.dbml`、業務詞彙表的維護者是前端 session（規格討論在那裡進行、新模組定案時擴充），後端是讀者。文件靠近維護者，讀者跨 repo 唯讀即可。詳見前端 repo `docs/adr/0004-cross-repo-doc-ownership.md`。
+**跨 repo 文件的三份 SSOT 為什麼放前端**：命名規則、各模組 `{module}.dbml`、業務詞彙表的維護者是前端 session（規格討論在那裡進行、新模組定案時擴充），後端是讀者。文件靠近維護者，讀者跨 repo 查閱即可。詳見前端 repo `docs/adr/0004-cross-repo-doc-ownership.md`。
 
 上表的前端相對路徑假設兩個 repo 並列在同一個父目錄下（`haruhipet/haruhipet_backend` 與 `haruhipet/haruhipet_front`）。若讀不到，直接問使用者前端 repo 位置，不要猜測內容。
 
@@ -63,10 +63,6 @@ src/main/resources/graphql/     # GraphQL schema：共用的 list.graphqls，加
 
 ## 工具範圍
 
-- **前端邊界**（前端 repo `docs/adr/0004-cross-repo-doc-ownership.md`）：
-  - **讀**：鼓勵查閱前端程式碼核對實際行為（尤其 `core/super/`、`core/services/api/`）——不確定就去讀，不猜測。
-  - **寫**：僅前端 `docs/frontend-todo.md` 可新增、修改、刪除條目（記錄規則見該檔案開頭）；其餘前端檔案一律不動。
-  - **止**：需要前端配合的改動（例如改 `@RequestMapping` 路徑）記進該檔即結束，不自行修補，並告知使用者；修改由前端 session 處理。
 - **需同步部署的改動**：改動 API 路徑、response 格式、status code 語意時，必須明講「這會讓前端在部署空窗期壞掉」，不要當成一般改動默默做掉。
 - **指令執行**：`./mvnw` 相關指令可直接執行；刪除檔案、DB migration 等破壞性操作需先說明再確認。`git push` 一律不由 AI 執行，見 `/conventional-commits` skill 的 Push 規則。
 - **機密資訊**：DB 帳密與 JWT 金鑰在專案根目錄的 `.env`（不進版控，欄位見 `.env.example`），以及專案根目錄的 `gcp_deploy_key`（不進版控）——**不將實際值輸出到對話、log 或其他檔案**，指令輸出一律遮蔽值，`git diff`／`git show` 涉及舊版 `application.properties` 時同樣適用。舊值仍在 git 歷史中，見 `docs/backend-todo.md`。
