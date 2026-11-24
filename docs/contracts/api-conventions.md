@@ -100,7 +100,7 @@
 | 環境 | 前端 `apiUrl` |
 |---|---|
 | 開發 | `http://localhost:6021` |
-| 正式 | `http://192.0.2.10:6021` |
+| 正式 | `/api`（由 Vercel 轉發到後端） |
 
 後端 port（`pom.xml` 的 jib `<ports>`）若要改，需通知前端同步改 `src/environments/environment*.ts`。
 
