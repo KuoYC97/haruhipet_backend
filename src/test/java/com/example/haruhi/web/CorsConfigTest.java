@@ -26,7 +26,7 @@ import org.springframework.test.web.servlet.MockMvc;
 @WebMvcTest(controllers = {LoginController.class, ProblemDetailErrorController.class})
 @Import(SecurityConfig.class)
 @TestPropertySource(
-        properties = "app.cors.allowed-origins=https://erp.example, http://192.0.2.10:6121")
+        properties = "app.cors.allowed-origins=https://erp.example, http://other.example")
 class CorsConfigTest {
 
     @Autowired private MockMvc mvc;
@@ -45,7 +45,7 @@ class CorsConfigTest {
 
     @Test
     void 設定的每個來源都允許且帶credentials() throws Exception {
-        for (String origin : List.of("https://erp.example", "http://192.0.2.10:6121")) {
+        for (String origin : List.of("https://erp.example", "http://other.example")) {
             preflight(origin)
                     .andExpect(status().isOk())
                     .andExpect(header().string(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, origin))
