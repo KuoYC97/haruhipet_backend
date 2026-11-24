@@ -1,10 +1,10 @@
 # 建置階段：以 Maven 打包成可執行 jar（略過測試，測試由 CI 執行）
 FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /app
-COPY pom.xml ./
-RUN mvn -q -B dependency:go-offline
+COPY pom.xml maven-settings.xml ./
+RUN mvn -s maven-settings.xml -q -B dependency:go-offline
 COPY src src
-RUN mvn -q -B clean package -DskipTests
+RUN mvn -s maven-settings.xml -q -B clean package -DskipTests
 
 # 執行階段：只帶 JRE 與 jar，並以非 root 使用者執行
 FROM eclipse-temurin:21-jre

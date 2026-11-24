@@ -1,0 +1,10 @@
+<settings>
+  <mirrors>
+    <!-- Maven Central 對雲端建置機器常回 429（流量限制），建置時改走 Google 的鏡像 -->
+    <mirror>
+      <id>central-google-mirror</id>
+      <mirrorOf>central</mirrorOf>
+      <url>https://maven-central.storage-download.googleapis.com/maven2/</url>
+    </mirror>
+  </mirrors>
+</settings>
