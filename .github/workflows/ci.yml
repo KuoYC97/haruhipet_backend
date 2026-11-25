@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: 格式與風格檢查
+        run: ./mvnw -B spotless:check checkstyle:check
+      - name: 單元測試與靜態分析（排除需連資料庫的測試）
+        run: >-
+          ./mvnw -B test spotbugs:check
+          -Dtest='!HaruhiApplicationTests,!PetGraphQlQueryCountTests,!SvcorderGraphQlQueryTests,!AppointmentGraphQlQueryTests,!SpeciesGraphQlQueryTests,!StyleGraphQlQueryTests,!MenuGraphQlQueryTests'
