@@ -18,7 +18,7 @@ import org.springframework.graphql.test.tester.GraphQlTester;
 /**
  * 連本機 DB 驗證 menus／menuOptions：上層節點以 @BatchMapping 整批取回；預設排序第一層節點在前、組內依排序值。
  *
- * <p>與 HaruhiApplicationTests 相同，CI 沒有 DB 而排除（.gitlab-ci.yml），執行方式見 CLAUDE.md「指令」。
+ * <p>與 HaruhiApplicationTests 相同，CI 沒有 DB 而排除（.github/workflows/ci.yml），執行方式見 CLAUDE.md「指令」。
  */
 @SpringBootTest(properties = "spring.jpa.properties.hibernate.generate_statistics=true")
 @AutoConfigureGraphQlTester

@@ -18,7 +18,7 @@ import org.springframework.graphql.test.tester.GraphQlTester;
 /**
  * 連本機 DB 驗證 appointments／appointmentsOfDay：毛孩（含飼主、物種、品種）與服務項目以 @BatchMapping 整批取回，SQL 次數不隨筆數增加。
  *
- * <p>與 HaruhiApplicationTests 相同，CI 沒有 DB 而排除（.gitlab-ci.yml），執行方式見 CLAUDE.md「指令」。
+ * <p>與 HaruhiApplicationTests 相同，CI 沒有 DB 而排除（.github/workflows/ci.yml），執行方式見 CLAUDE.md「指令」。
  */
 @SpringBootTest(properties = "spring.jpa.properties.hibernate.generate_statistics=true")
 @AutoConfigureGraphQlTester

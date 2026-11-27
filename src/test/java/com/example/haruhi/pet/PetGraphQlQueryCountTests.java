@@ -25,7 +25,7 @@ import org.springframework.graphql.test.tester.GraphQlTester;
 /**
  * 連本機 DB 驗證共用列表引擎（以 pets 為代表）：SQL 次數固定（關聯以 join 一次取齊）、各排序欄位、各篩選運算子、分頁不重複不遺漏。
  *
- * <p>與 HaruhiApplicationTests 相同，CI 沒有 DB 而排除（.gitlab-ci.yml），執行方式見 CLAUDE.md「指令」。
+ * <p>與 HaruhiApplicationTests 相同，CI 沒有 DB 而排除（.github/workflows/ci.yml），執行方式見 CLAUDE.md「指令」。
  */
 @SpringBootTest(properties = "spring.jpa.properties.hibernate.generate_statistics=true")
 @AutoConfigureGraphQlTester

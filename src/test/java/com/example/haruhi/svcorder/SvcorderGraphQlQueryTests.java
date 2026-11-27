@@ -21,7 +21,7 @@ import org.springframework.graphql.test.tester.GraphQlTester;
 /**
  * 連本機 DB 驗證 svcorders：依毛孩、會員、狀態篩選，預設依服務日期由新到舊，關聯一次取齊。
  *
- * <p>與 HaruhiApplicationTests 相同，CI 沒有 DB 而排除（.gitlab-ci.yml），執行方式見 CLAUDE.md「指令」。
+ * <p>與 HaruhiApplicationTests 相同，CI 沒有 DB 而排除（.github/workflows/ci.yml），執行方式見 CLAUDE.md「指令」。
  */
 @SpringBootTest(properties = "spring.jpa.properties.hibernate.generate_statistics=true")
 @AutoConfigureGraphQlTester
