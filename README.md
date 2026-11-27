@@ -20,7 +20,7 @@ Docker 容器部署在 Render（免費方案，閒置後休眠），資料庫為
 
    ```bash
    ./mvnw -q compile
-   java -cp target/classes com.example.haruhi.jwt.JwtKeyGenerator
+   java -cp target/classes io.github.kuoyc97.haruhipet.jwt.JwtKeyGenerator
    ```
 
 4. 啟動：

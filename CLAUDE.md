@@ -27,7 +27,7 @@ HaruhiPet ERP 後端（寵物美容/店務 ERP）。Spring Boot 4.0.2 + Java 21 
 ## 程式碼結構
 
 ```
-src/main/java/com/example/haruhi/
+src/main/java/io/github/kuoyc97/haruhipet/
 ├── HaruhiApplication.java      # 進入點
 ├── {module}/                   # 業務模組，一個模組一個資料夾
 │   ├── XxxController.java      # @RestController + @RequestMapping("/{module}")
