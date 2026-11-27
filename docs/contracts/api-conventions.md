@@ -49,7 +49,7 @@
 - `detail`：可直接顯示給使用者的中文訊息，所有錯誤都有（含 Spring 內建例外，由 `ApiExceptionHandler` 依 status 換成中文泛用文案）。
 - `errors`：只在欄位驗證失敗時出現；`field` 為 Entity 欄位名，與前端 `formControlName` 相同；子表欄位為 `items[1].name` 形式，此時 `detail` 前綴「第 2 筆：」。
 
-**需前端同步**：前端改為所有 status 都顯示 `detail`、依 `errors` 標示欄位，見前端 repo `docs/frontend-todo.md`「錯誤處理」列。部署順序：前端先、後端後。
+**需前端同步**：前端改為所有 status 都顯示 `detail`、依 `errors` 標示欄位。部署順序：前端先、後端後。
 
 ### Status 語意
 

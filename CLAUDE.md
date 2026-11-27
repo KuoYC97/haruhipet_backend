@@ -13,7 +13,6 @@ HaruhiPet ERP 後端（寵物美容/店務 ERP）。Spring Boot 4.0.2 + Java 21 
 | 主題 | 位置 |
 |---|---|
 | 前後端 API 契約（路徑慣例／status 語意／認證機制） | `docs/contracts/api-conventions.md` |
-| 後端待辦清單（技術債與已知缺口） | `docs/backend-todo.md` |
 | Entity 標準欄位慣例（`ver` / `createtime` / `updatetime`） | `docs/adr/0002-entity-ver-updatetime-convention.md` |
 | **全鏈路命名規則**（DB 表／package／`@RequestMapping` 如何對齊前端） | 前端 repo `.claude/rules/naming.md`（唯一權威來源，本 repo 不複製）；決策脈絡見同 repo `docs/adr/0003-naming-convention.md` |
 | **資料表結構**（目標設計，建表依據） | 前端 repo `docs/specs/{module}/{module}.dbml`，每模組一份、子表與主表同檔（唯一權威來源，本 repo 不複製） |
@@ -57,15 +56,14 @@ src/main/resources/graphql/     # GraphQL schema：共用的 list.graphqls，加
 - 建置：`./mvnw clean compile`
 - 測試：`./mvnw test`（單元測試：各模組 `XxxSvcTest` 測業務規則、`XxxEntityValidationTest` 測欄位驗證註解，錯誤回應格式見 `web/ApiExceptionHandlerTest`；`HaruhiApplicationTests` 會連本機 DB 載入整個 context，可抓到 Entity 對應錯誤與 GraphQL schema 未對應的欄位；`PetGraphQlQueryCountTests`、`SvcorderGraphQlQueryTests`、`AppointmentGraphQlQueryTests`、`SpeciesGraphQlQueryTests`、`StyleGraphQlQueryTests`、`MenuGraphQlQueryTests` 連本機 DB 驗證共用列表引擎與 @BatchMapping（SQL 次數、排序、篩選運算子、分頁），單獨執行：`./mvnw test -Dtest=PetGraphQlQueryCountTests,SvcorderGraphQlQueryTests,AppointmentGraphQlQueryTests,SpeciesGraphQlQueryTests,StyleGraphQlQueryTests,MenuGraphQlQueryTests`）
 - 啟動：`./mvnw spring-boot:run`
-- CI（`.gitlab-ci.yml`）：
-  - `unit-test`：每次 pipeline 都跑 `spotless:check`、`checkstyle:check`、`test`、`spotbugs:check`，測試排除連 DB 的 `HaruhiApplicationTests`、`PetGraphQlQueryCountTests`、`SvcorderGraphQlQueryTests`、`AppointmentGraphQlQueryTests`、`SpeciesGraphQlQueryTests`、`StyleGraphQlQueryTests`、`MenuGraphQlQueryTests`
-  - `harui-backend`：只在 `*-Beta` tag 觸發，`test` stage 通過後跑 `jib:build` 推 image
+- CI（`.github/workflows/ci.yml`）：push 到 `main` 與 pull request 時觸發，跑 `spotless:check`、`checkstyle:check`、`test`、`spotbugs:check`，測試排除連 DB 的 `HaruhiApplicationTests`、`PetGraphQlQueryCountTests`、`SvcorderGraphQlQueryTests`、`AppointmentGraphQlQueryTests`、`SpeciesGraphQlQueryTests`、`StyleGraphQlQueryTests`、`MenuGraphQlQueryTests`
+- 部署：Render 以 `Dockerfile` 建置，推送到 `main` 自動部署；環境變數見 `README.md`
 
 ## 工具範圍
 
 - **需同步部署的改動**：改動 API 路徑、response 格式、status code 語意時，必須明講「這會讓前端在部署空窗期壞掉」，不要當成一般改動默默做掉。
 - **指令執行**：`./mvnw` 相關指令可直接執行；刪除檔案、DB migration 等破壞性操作需先說明再確認。`git push` 一律不由 AI 執行，見 `/conventional-commits` skill 的 Push 規則。
-- **機密資訊**：DB 帳密與 JWT 金鑰在專案根目錄的 `.env`（不進版控，欄位見 `.env.example`），以及專案根目錄的 `gcp_deploy_key`（不進版控）——**不將實際值輸出到對話、log 或其他檔案**，指令輸出一律遮蔽值，`git diff`／`git show` 涉及舊版 `application.properties` 時同樣適用。舊值仍在 git 歷史中，見 `docs/backend-todo.md`。
+- **機密資訊**：DB 帳密與 JWT 金鑰在專案根目錄的 `.env`（不進版控，欄位見 `.env.example`）——**不將實際值輸出到對話、log 或其他檔案**，指令輸出一律遮蔽值。
 
 ## 衝突處理
 

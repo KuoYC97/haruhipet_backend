@@ -70,5 +70,4 @@ docker run --rm -p 6021:6021 --env-file .env haruhipet-backend
 ## 文件
 
 - [前後端 API 契約](docs/contracts/api-conventions.md)
-- [後端待辦](docs/backend-todo.md)
 - [架構決策紀錄](docs/adr/)
