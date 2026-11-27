@@ -31,6 +31,12 @@ Docker 容器部署在 Render（免費方案，閒置後休眠），資料庫為
 
 服務在 `http://localhost:6021`。前端本機開發預設連這個位址，並允許來源 `http://localhost:4200`。
 
+要提交程式碼時，clone 後啟用一次 git hook：
+
+```bash
+git config core.hooksPath .githooks
+```
+
 ## 環境變數
 
 | 變數 | 必填 | 說明 |
@@ -65,7 +71,14 @@ docker run --rm -p 6021:6021 --env-file .env haruhipet-backend
 
 部分測試（`HaruhiApplicationTests` 與各模組 `*GraphQlQuery*Tests`）會連本機資料庫，需先完成「本機執行」的資料庫設定。
 
-提交到 `main` 或開 pull request 時，GitHub Actions 會執行格式與風格檢查（Spotless、Checkstyle）、單元測試與 SpotBugs。連資料庫的測試因 CI 沒有資料庫而排除，設定見 `.github/workflows/ci.yml`。
+| 時機 | 檢查 | 設定 |
+|---|---|---|
+| commit | Spotless、Checkstyle | `.githooks/pre-commit` |
+| 推送到 `main`、pull request | Spotless、Checkstyle、單元測試、SpotBugs | `.github/workflows/ci.yml` |
+
+`pre-commit` 只在改到 `src/`、`pom.xml`、`config/` 時執行，檢查的是工作目錄當下的內容，讓格式問題不必等 CI 才發現；格式可用 `./mvnw spotless:apply` 修正。完整檢查由 CI 把關，Render 只部署通過 CI 的 commit。
+
+連資料庫的測試因 CI 沒有資料庫而排除。
 
 ## 文件
 

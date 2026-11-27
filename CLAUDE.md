@@ -57,7 +57,8 @@ src/main/resources/graphql/     # GraphQL schema：共用的 list.graphqls，加
 - 測試：`./mvnw test`（單元測試：各模組 `XxxSvcTest` 測業務規則、`XxxEntityValidationTest` 測欄位驗證註解，錯誤回應格式見 `web/ApiExceptionHandlerTest`；`HaruhiApplicationTests` 會連本機 DB 載入整個 context，可抓到 Entity 對應錯誤與 GraphQL schema 未對應的欄位；`PetGraphQlQueryCountTests`、`SvcorderGraphQlQueryTests`、`AppointmentGraphQlQueryTests`、`SpeciesGraphQlQueryTests`、`StyleGraphQlQueryTests`、`MenuGraphQlQueryTests` 連本機 DB 驗證共用列表引擎與 @BatchMapping（SQL 次數、排序、篩選運算子、分頁），單獨執行：`./mvnw test -Dtest=PetGraphQlQueryCountTests,SvcorderGraphQlQueryTests,AppointmentGraphQlQueryTests,SpeciesGraphQlQueryTests,StyleGraphQlQueryTests,MenuGraphQlQueryTests`）
 - 啟動：`./mvnw spring-boot:run`
 - CI（`.github/workflows/ci.yml`）：push 到 `main` 與 pull request 時觸發，跑 `spotless:check`、`checkstyle:check`、`test`、`spotbugs:check`，測試排除連 DB 的 `HaruhiApplicationTests`、`PetGraphQlQueryCountTests`、`SvcorderGraphQlQueryTests`、`AppointmentGraphQlQueryTests`、`SpeciesGraphQlQueryTests`、`StyleGraphQlQueryTests`、`MenuGraphQlQueryTests`
-- 部署：Render 以 `Dockerfile` 建置，推送到 `main` 自動部署；環境變數見 `README.md`
+- git hook（`.githooks/`，以 `git config core.hooksPath .githooks` 啟用）：改到 `src/`、`pom.xml`、`config/` 時，`pre-commit` 跑 `spotless:check`、`checkstyle:check`
+- 部署：Render 以 `Dockerfile` 建置，`main` 的 commit 通過 CI 後自動部署（Auto-Deploy 設為 After CI Checks Pass）；環境變數見 `README.md`
 
 ## 工具範圍
 
