@@ -2,7 +2,10 @@ package io.github.kuoyc97.haruhipet.menu;
 
 import io.github.kuoyc97.haruhipet.core.ActiveStatus;
 import io.github.kuoyc97.haruhipet.core.BaseEntity;
+import io.github.kuoyc97.haruhipet.web.AdminInfo;
+import io.github.kuoyc97.haruhipet.web.AdminInfoDto;
 import java.util.Optional;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -11,6 +14,10 @@ import org.springframework.web.server.ResponseStatusException;
 public class MenuSvc {
 
     private final MenuRepository repository;
+
+    /** 帳密公開的帳號（公開示範站使用）；空字串表示不啟用保護。 */
+    @Value("${app.protected-account}")
+    private String protectedAccount = "";
 
     public MenuSvc(MenuRepository repository) {
         this.repository = repository;
@@ -24,6 +31,7 @@ public class MenuSvc {
     }
 
     public void delete(String pk) {
+        requireUnprotectedLogin();
         MenuEntity entity =
                 repository
                         .findById(pk)
@@ -44,6 +52,7 @@ public class MenuSvc {
     }
 
     public MenuEntity save(MenuEntity entity) {
+        requireUnprotectedLogin();
         checkNodeIdUnique(entity);
         checkNodeIdUnchanged(entity);
         checkPathUnique(entity);
@@ -53,6 +62,17 @@ public class MenuSvc {
             BaseEntity.keepStoredTimestamps(entity, repository.findById(entity.pk).orElse(null));
         }
         return repository.saveAndFlush(entity);
+    }
+
+    /** 選單決定所有人的導覽列，受保護帳號不能新增、修改、刪除；違反回 403。 */
+    private void requireUnprotectedLogin() {
+        if (protectedAccount.isBlank()) {
+            return;
+        }
+        AdminInfoDto current = AdminInfo.get();
+        if (current != null && protectedAccount.equals(current.getAccount())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "示範帳號不可變更選單設定");
+        }
     }
 
     private void checkNodeIdUnique(MenuEntity entity) {

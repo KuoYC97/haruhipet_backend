@@ -11,14 +11,19 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.github.kuoyc97.haruhipet.core.ActiveStatus;
+import io.github.kuoyc97.haruhipet.web.AdminInfo;
+import io.github.kuoyc97.haruhipet.web.AdminInfoDto;
 import java.util.Optional;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.function.Executable;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.server.ResponseStatusException;
 
 /** 選單的存檔與刪除規則（見 menu.dbml Table Note）：選單固定兩層、目錄與頁面互斥、節點代碼唯一且不可變更、有子節點不可刪除。 */
@@ -208,5 +213,69 @@ class MenuSvcTest {
 
         assertEquals(HttpStatus.NOT_FOUND, ex.getStatusCode());
         verify(repository, never()).deleteById(any());
+    }
+
+    // ---------------------------------------------------------------- protected account
+
+    @AfterEach
+    void clearLogin() {
+        AdminInfo.remove();
+    }
+
+    private void protect(String account) {
+        ReflectionTestUtils.setField(svc, "protectedAccount", account);
+    }
+
+    private void loginAs(String account) {
+        AdminInfoDto info = new AdminInfoDto();
+        info.setAccount(account);
+        AdminInfo.set(info);
+    }
+
+    private void assertForbidden(Executable action) {
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class, action);
+        assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());
+        assertEquals("示範帳號不可變更選單設定", ex.getReason());
+        verify(repository, never()).saveAndFlush(any());
+        verify(repository, never()).deleteById(any());
+    }
+
+    @Test
+    void save_受保護帳號不可新增或修改() {
+        protect("demo");
+        loginAs("demo");
+        stored(dir("d1", "dir_member"));
+
+        assertForbidden(() -> svc.save(dir(null, "dir_new")));
+        assertForbidden(() -> svc.save(dir("d1", "dir_member")));
+    }
+
+    @Test
+    void delete_受保護帳號不可刪除() {
+        protect("demo");
+        loginAs("demo");
+        stored(page("p1", "root_member", "dir_member", "/member/query"));
+
+        assertForbidden(() -> svc.delete("p1"));
+    }
+
+    @Test
+    void save_啟用保護時其他帳號可存檔() {
+        protect("demo");
+        loginAs("boss");
+        MenuEntity entity = dir(null, "dir_new");
+
+        assertSame(entity, svc.save(entity));
+    }
+
+    @Test
+    void delete_未啟用保護時帳號名稱不影響() {
+        protect("");
+        loginAs("demo");
+        stored(page("p1", "root_member", "dir_member", "/member/query"));
+
+        svc.delete("p1");
+
+        verify(repository).deleteById("p1");
     }
 }
