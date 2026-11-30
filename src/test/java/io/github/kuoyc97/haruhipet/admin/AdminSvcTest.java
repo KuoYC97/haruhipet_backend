@@ -18,6 +18,7 @@ import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.function.Executable;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -486,6 +487,92 @@ class AdminSvcTest {
 
         assertEquals("至少需保留一個啟用的管理員", ex.getReason());
         verify(repository, never()).saveAndFlush(any());
+    }
+
+    // ---------------------------------------------------------------- protected account
+
+    private void protect(String account) {
+        ReflectionTestUtils.setField(svc, "protectedAccount", account);
+    }
+
+    private void loginAs(String pk, String account) {
+        AdminInfoDto info = new AdminInfoDto();
+        info.setPk(pk);
+        info.setAccount(account);
+        AdminInfo.set(info);
+    }
+
+    private void assertForbidden(String reason, Executable action) {
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class, action);
+        assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());
+        assertEquals(reason, ex.getReason());
+        verify(repository, never()).saveAndFlush(any());
+        verify(repository, never()).delete(any());
+    }
+
+    @Test
+    void save_byProtectedAccount_forbidden() {
+        protect("demo");
+        loginAs("ad1", "demo");
+        existing("ad2");
+
+        for (AdminEntity entity : List.of(incoming(null, "abc12345"), incoming("ad2", ""))) {
+            assertForbidden("示範帳號不可變更管理員資料", () -> svc.save(entity));
+        }
+    }
+
+    @Test
+    void changeStatusAndDelete_byProtectedAccount_forbidden() {
+        protect("demo");
+        loginAs("ad1", "demo");
+        stored("ad2", ActiveStatus.ACTIVE, 0);
+
+        assertForbidden(
+                "示範帳號不可變更管理員資料",
+                () ->
+                        svc.changeStatus(
+                                new StatusRequest<ActiveStatus>("ad2", ActiveStatus.INACTIVE, 0)));
+        assertForbidden("示範帳號不可變更管理員資料", () -> svc.delete("ad2"));
+    }
+
+    @Test
+    void writes_targetingProtectedAccountByOtherAdmin_forbidden() {
+        protect("demo");
+        loginAs("ad2", "boss");
+        AdminEntity target = stored("ad1", ActiveStatus.ACTIVE, 0);
+        target.account = "demo";
+
+        assertForbidden("示範帳號受保護，不可變更", () -> svc.save(incoming("ad1", "newpass1")));
+        assertForbidden(
+                "示範帳號受保護，不可變更",
+                () ->
+                        svc.changeStatus(
+                                new StatusRequest<ActiveStatus>("ad1", ActiveStatus.INACTIVE, 0)));
+        assertForbidden("示範帳號受保護，不可變更", () -> svc.delete("ad1"));
+    }
+
+    @Test
+    void save_otherAccountsWhileProtectionEnabled_allowed() {
+        protect("demo");
+        loginAs("ad2", "boss");
+        encodeAsHash();
+        echoSavedEntity();
+
+        AdminEntity saved = svc.save(incoming(null, "abc12345"));
+
+        assertEquals("HASH(abc12345)", saved.pwd);
+    }
+
+    @Test
+    void delete_protectionDisabled_accountNameHasNoEffect() {
+        protect("");
+        loginAs("ad1", "demo");
+        AdminEntity entity = existing("ad2");
+        entity.account = "demo";
+
+        svc.delete("ad2");
+
+        verify(repository).delete(entity);
     }
 
     @Test

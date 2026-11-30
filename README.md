@@ -48,6 +48,7 @@ git config core.hooksPath .githooks
 | `JWT_PRIVATE_KEY`、`JWT_PUBLIC_KEY` | 是 | RSA 金鑰（私鑰 PKCS#8、公鑰 X.509，皆 Base64），用 `JwtKeyGenerator` 產生 |
 | `APP_COOKIE_SECURE` | 否 | 預設 `false`；HTTPS 環境（線上）必須設 `true`，否則瀏覽器不會保留登入 Cookie |
 | `CORS_ALLOWED_ORIGINS` | 否 | 允許的前端來源，逗號分隔，預設 `http://localhost:4200`；不可為空或 `*` |
+| `PROTECTED_ACCOUNT` | 否 | 受保護的管理員帳號：不能變更任何管理員，也不能被變更。公開示範站設為示範帳號；空白不啟用 |
 | `SHOW_SQL` | 否 | 設 `true` 印出 SQL |
 | `GRAPHQL_DEV_TOOLS` | 否 | 設 `true` 開啟 `/graphiql` 與 introspection，線上不開 |
 | `PORT` | 否 | 只在容器內生效，預設 6021 |

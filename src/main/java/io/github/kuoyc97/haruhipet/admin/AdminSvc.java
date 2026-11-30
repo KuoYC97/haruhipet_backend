@@ -6,6 +6,7 @@ import io.github.kuoyc97.haruhipet.core.StatusRequest;
 import io.github.kuoyc97.haruhipet.web.AdminInfo;
 import io.github.kuoyc97.haruhipet.web.AdminInfoDto;
 import java.nio.charset.StandardCharsets;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -23,6 +24,10 @@ public class AdminSvc {
 
     private final AdminRepository repository;
     private final PasswordEncoder passwordEncoder;
+
+    /** 帳密公開的帳號（公開示範站使用）；空字串表示不啟用保護。 */
+    @Value("${app.protected-account}")
+    private String protectedAccount = "";
 
     public AdminSvc(AdminRepository repository, PasswordEncoder passwordEncoder) {
         this.repository = repository;
@@ -47,6 +52,7 @@ public class AdminSvc {
         }
         // 編輯時不論有沒有填密碼，都先確認這筆存在（查無資料回 404）
         AdminEntity existing = isNew ? null : get(entity.pk);
+        requireUnprotected(existing);
         if (!isNew && entity.status == ActiveStatus.INACTIVE) {
             requireNotCurrentAdmin(entity.pk, "不可停用目前登入的帳號");
             if (existing.status == ActiveStatus.ACTIVE) {
@@ -76,6 +82,7 @@ public class AdminSvc {
     @Transactional
     public AdminEntity changeStatus(StatusRequest<ActiveStatus> request) {
         AdminEntity entity = get(request.pk());
+        requireUnprotected(entity);
         if (request.status() == ActiveStatus.INACTIVE) {
             requireNotCurrentAdmin(request.pk(), "不可停用目前登入的帳號");
         }
@@ -87,6 +94,24 @@ public class AdminSvc {
         }
         entity.status = request.status();
         return repository.saveAndFlush(entity);
+    }
+
+    /**
+     * 受保護帳號不能變更任何管理員（否則可另建帳號再停用它），其他人也不能變更它；違反回 403。
+     *
+     * @param target 資料庫內被變更的那筆；新增時為 null
+     */
+    private void requireUnprotected(AdminEntity target) {
+        if (protectedAccount.isBlank()) {
+            return;
+        }
+        AdminInfoDto current = AdminInfo.get();
+        if (current != null && protectedAccount.equals(current.getAccount())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "示範帳號不可變更管理員資料");
+        }
+        if (target != null && protectedAccount.equals(target.account)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "示範帳號受保護，不可變更");
+        }
     }
 
     /** 對自己做會讓自己無法登入的動作（刪除、停用）時擋下，保證至少留下一個可登入的帳號。 以 pk 比對，不受帳號被改名影響；無法確認目前登入者時一律擋下。 */
@@ -122,6 +147,7 @@ public class AdminSvc {
     @Transactional
     public void delete(String pk) {
         AdminEntity entity = get(pk);
+        requireUnprotected(entity);
         requireNotCurrentAdmin(pk, "不可刪除目前登入的帳號");
         if (entity.status == ActiveStatus.ACTIVE) {
             requireAnotherActiveAdmin(pk);
