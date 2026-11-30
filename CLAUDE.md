@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-HaruhiPet ERP 後端（寵物美容/店務 ERP）。Spring Boot + Java 21 + JPA/PostgreSQL + Redis，容器以 `Dockerfile` 建置（port 6021），依賴版本見 `pom.xml`（唯一事實來源，不另外謄寫）。
+HaruhiPet ERP 後端（寵物美容/店務 ERP）。Spring Boot + Java 21 + JPA/PostgreSQL，容器以 `Dockerfile` 建置（port 6021），依賴版本見 `pom.xml`（唯一事實來源，不另外謄寫）。
 
 前端為 Angular Standalone（獨立 repo `haruhipet_front`，本機路徑 `../haruhipet_front`），透過 HttpOnly Cookie + JWT 溝通。**前後端 API 契約見 `docs/contracts/api-conventions.md`——動 Controller 前必讀**，那份記錄的是前端已經寫死、後端違反就會壞掉的約定。
 
@@ -40,7 +40,7 @@ src/main/java/io/github/kuoyc97/haruhipet/
 │   └── XxxGraphQlController.java  # （有 GraphQL 列表的模組）@QueryMapping 呼叫 ListQuerySvc
 ├── login/ jwt/ filter/         # 認證：LoginController、JwtSvc、JwtFilter
 ├── core/graphql/               # 共用 GraphQL 列表引擎 ListQuerySvc、@Keyword／@Filterable／@Sortable
-└── redis/ web/                 # Redis、SecurityConfig（CORS + 認證規則）、ApiExceptionHandler、GraphQlExceptionResolver
+└── web/                        # SecurityConfig（CORS + 認證規則）、ApiExceptionHandler、GraphQlExceptionResolver
 
 src/main/resources/graphql/     # GraphQL schema：共用的 list.graphqls，加上一個模組一份 {module}.graphqls
 ```
