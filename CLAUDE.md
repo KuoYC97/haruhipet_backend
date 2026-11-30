@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 HaruhiPet ERP 後端（寵物美容/店務 ERP）。Spring Boot + Java 21 + JPA/PostgreSQL + Redis，容器以 `Dockerfile` 建置（port 6021），依賴版本見 `pom.xml`（唯一事實來源，不另外謄寫）。
 
-前端為 Angular 19 Standalone（獨立 repo `haruhipet_front`，本機路徑 `../haruhipet_front`），透過 HttpOnly Cookie + JWT 溝通。**前後端 API 契約見 `docs/contracts/api-conventions.md`——動 Controller 前必讀**，那份記錄的是前端已經寫死、後端違反就會壞掉的約定。
+前端為 Angular Standalone（獨立 repo `haruhipet_front`，本機路徑 `../haruhipet_front`），透過 HttpOnly Cookie + JWT 溝通。**前後端 API 契約見 `docs/contracts/api-conventions.md`——動 Controller 前必讀**，那份記錄的是前端已經寫死、後端違反就會壞掉的約定。
 
 ## 索引
 

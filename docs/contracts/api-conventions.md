@@ -103,7 +103,7 @@
 | 開發 | `http://localhost:6021` |
 | 正式 | `/api`（由 Vercel 轉發到後端） |
 
-後端 port（`application.properties` 的 `server.port`，容器預設值在 `Dockerfile`）若要改，需通知前端同步改 `src/environments/environment*.ts`。
+後端 port（`application.properties` 的 `server.port`，容器預設值在 `Dockerfile`）若要改，需通知前端同步改 `src/environments/environment*.ts` 與前端 `Dockerfile` 的 `BACKEND_URL`。
 
 ## 5. GraphQL
 
