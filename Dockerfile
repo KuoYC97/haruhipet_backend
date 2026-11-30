@@ -1,5 +1,6 @@
 # 建置階段：以 Maven 打包成可執行 jar（略過測試，測試由 CI 執行）
-FROM maven:3.9-eclipse-temurin-21 AS build
+# Maven 版本須與 .mvn/wrapper/maven-wrapper.properties 一致
+FROM maven:3.9.12-eclipse-temurin-21 AS build
 WORKDIR /app
 COPY pom.xml maven-settings.xml ./
 RUN mvn -s maven-settings.xml -q -B dependency:go-offline
