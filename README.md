@@ -8,7 +8,9 @@ Spring Boot、Java 21、JPA（Hibernate）、PostgreSQL、GraphQL（查詢）、
 
 ## 線上環境
 
-Docker 容器部署在 Render（免費方案，閒置後休眠），資料庫為 Neon（PostgreSQL）。前端經 Vercel 把 `/api` 轉發到本服務。
+Docker 容器部署在 Render（免費方案），資料庫為 Neon（PostgreSQL）。前端經 Vercel 把 `/api` 轉發到本服務。
+
+Render 免費方案閒置後會休眠，由 UptimeRobot 定期呼叫 `/login/logout` 保持喚醒。該端點不查資料庫，Neon 在無人使用時仍可暫停。
 
 ## 本機執行
 
